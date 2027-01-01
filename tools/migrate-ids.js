@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // tools/migrate-ids.js — 一次性迁移：历史 slug 帖 id → 确定性哈希 id。
 // 背景：hash-post-id-and-forum-nav 定案「存量 slug 不迁移」，human 随后在自测帖
-// f941e092ad73 a1 改判「修复历史 post 的 id 值」。本脚本执行该迁移。
+// 库内定案：修复历史 post 的 id 值。本脚本执行该迁移。
 //
 // 哈希 = sha256(title + '\n' + author + '\n' + query_body) 取 12 hex（碰撞逐级加长），
 // 与运行时 generatePostId 同字符集/同碰撞策略，区别仅在「去掉熵」——迁移要可复现、可复核。

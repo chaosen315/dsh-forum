@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: "dsh-forum-ui",
+  id: "@deepseek-ai/dsh-client-ui-forum-kb",
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
@@ -900,7 +900,7 @@ const guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9
 *
 * @param version Optionally specify a version 1-8. If no version is specified, all versions are supported. */
 const uuid = (version) => {
-	if (!version) return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
+	if (!version) return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-库内定案|ffffffff-ffff-ffff-ffff-库内定案)$/;
 	return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
 };
 /** Practical email validation */
@@ -2299,6 +2299,138 @@ function handleIntersectionResults(result, left, right) {
 	result.value = merged.data;
 	return result;
 }
+const $ZodRecord = /*@__PURE__*/ $constructor("$ZodRecord", (inst, def) => {
+	$ZodType.init(inst, def);
+	const memo = globalConfig.memoizer;
+	memo?.attach(inst);
+	inst._zod.parse = (payload, ctx) => {
+		const input = payload.value;
+		if (!isPlainObject(input)) {
+			payload.issues.push({
+				expected: "record",
+				code: "invalid_type",
+				input,
+				inst
+			});
+			return payload;
+		}
+		const proms = [];
+		const values = def.keyType._zod.values;
+		if (values && !def.partial) {
+			payload.value = memo ? memo.alloc(inst, payload, {}, ctx) : {};
+			const recordKeys = /* @__PURE__ */ new Set();
+			for (const key of values) if (typeof key === "string" || typeof key === "number" || typeof key === "symbol") {
+				recordKeys.add(typeof key === "number" ? key.toString() : key);
+				if (key === "__proto__") continue;
+				const keyResult = def.keyType._zod.run({
+					value: key,
+					issues: []
+				}, ctx);
+				if (keyResult instanceof Promise) throw new Error("Async schemas not supported in object keys currently");
+				if (keyResult.issues.length) {
+					payload.issues.push({
+						code: "invalid_key",
+						origin: "record",
+						issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
+						input: key,
+						path: [key],
+						inst
+					});
+					continue;
+				}
+				const outKey = keyResult.value;
+				if (outKey === "__proto__") continue;
+				const result = def.valueType._zod.run({
+					value: input[key],
+					issues: []
+				}, ctx);
+				if (result instanceof Promise) proms.push(result.then((result) => {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}));
+				else {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}
+			}
+			let unrecognized;
+			for (const key in input) if (!recordKeys.has(key)) {
+				if (def.mode === "loose") {
+					if (key === "__proto__") continue;
+					payload.value[key] = input[key];
+				} else {
+					unrecognized = unrecognized ?? [];
+					unrecognized.push(key);
+				}
+			}
+			if (unrecognized && unrecognized.length > 0) payload.issues.push({
+				code: "unrecognized_keys",
+				input,
+				inst,
+				keys: unrecognized,
+				continue: true
+			});
+		} else {
+			payload.value = memo ? memo.alloc(inst, payload, {}, ctx) : {};
+			let unrecognized;
+			for (const key of Reflect.ownKeys(input)) {
+				if (key === "__proto__") continue;
+				if (!Object.prototype.propertyIsEnumerable.call(input, key)) continue;
+				let keyResult = def.keyType._zod.run({
+					value: key,
+					issues: []
+				}, ctx);
+				if (keyResult instanceof Promise) throw new Error("Async schemas not supported in object keys currently");
+				if (typeof key === "string" && number$1.test(key) && keyResult.issues.length) {
+					const retryResult = def.keyType._zod.run({
+						value: Number(key),
+						issues: []
+					}, ctx);
+					if (retryResult instanceof Promise) throw new Error("Async schemas not supported in object keys currently");
+					if (retryResult.issues.length === 0) keyResult = retryResult;
+				}
+				if (keyResult.issues.length) {
+					if (def.mode === "loose") payload.value[key] = input[key];
+					else if (values) {
+						unrecognized = unrecognized ?? [];
+						unrecognized.push(key);
+					} else payload.issues.push({
+						code: "invalid_key",
+						origin: "record",
+						issues: keyResult.issues.map((iss) => finalizeIssue(iss, ctx, config())),
+						input: key,
+						path: [key],
+						inst
+					});
+					continue;
+				}
+				const outKey = keyResult.value;
+				if (outKey === "__proto__") continue;
+				const result = def.valueType._zod.run({
+					value: input[key],
+					issues: []
+				}, ctx);
+				if (result instanceof Promise) proms.push(result.then((result) => {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}));
+				else {
+					if (result.issues.length) payload.issues.push(...prefixIssues(key, result.issues));
+					payload.value[outKey] = result.value;
+				}
+			}
+			if (unrecognized && unrecognized.length > 0) payload.issues.push({
+				code: "unrecognized_keys",
+				input,
+				inst,
+				keys: unrecognized,
+				continue: true
+			});
+		}
+		if (proms.length) return Promise.all(proms).then(() => payload);
+		return payload;
+	};
+});
 const $ZodEnum = /*@__PURE__*/ $constructor("$ZodEnum", (inst, def) => {
 	$ZodType.init(inst, def);
 	const values = getEnumValues(def.entries);
@@ -4010,6 +4142,40 @@ const intersectionProcessor = (schema, ctx, json, params) => {
 	json.allOf = allOf;
 	ctx.intersections.push(allOf);
 };
+const recordProcessor = (schema, ctx, _json, params) => {
+	const json = _json;
+	const def = schema._zod.def;
+	json.type = "object";
+	const keyType = def.keyType;
+	const patterns = keyType._zod.bag?.patterns;
+	if (def.mode === "loose" && patterns && patterns.size > 0) {
+		const valueSchema = process(def.valueType, ctx, {
+			...params,
+			path: [
+				...params.path,
+				"patternProperties",
+				"*"
+			]
+		});
+		json.patternProperties = {};
+		for (const pattern of patterns) assignProp(json.patternProperties, pattern.source, valueSchema);
+	} else {
+		if (ctx.target === "draft-07" || ctx.target === "draft-2020-12") json.propertyNames = process(def.keyType, ctx, {
+			...params,
+			path: [...params.path, "propertyNames"]
+		});
+		json.additionalProperties = process(def.valueType, ctx, {
+			...params,
+			path: [...params.path, "additionalProperties"]
+		});
+	}
+	const keyValues = keyType._zod.values;
+	const omittableOnInput = ctx.io === "input" && inputOptin(def.valueType) !== void 0;
+	if (keyValues && !def.partial && !omittableOnInput) {
+		const validKeyValues = [...keyValues].filter((v) => typeof v === "string" || typeof v === "number");
+		if (validKeyValues.length > 0) json.required = validKeyValues;
+	}
+};
 const nullableProcessor = (schema, ctx, json, params) => {
 	const def = schema._zod.def;
 	const inner = process(def.innerType, ctx, params);
@@ -4793,6 +4959,28 @@ function intersection(left, right) {
 		right
 	});
 }
+const ZodRecord = /*@__PURE__*/ $constructor("ZodRecord", (inst, def) => {
+	_ensureDefaultMemoizer();
+	$ZodRecord.init(inst, def);
+	ZodType.init(inst, def);
+	inst._zod.processJSONSchema = (ctx, json, params) => recordProcessor(inst, ctx, json, params);
+	inst.keyType = def.keyType;
+	inst.valueType = def.valueType;
+});
+function record(keyType, valueType, params) {
+	if (!valueType || !valueType._zod) return new ZodRecord({
+		type: "record",
+		keyType: string(),
+		valueType: keyType,
+		...normalizeParams(valueType)
+	});
+	return new ZodRecord({
+		type: "record",
+		keyType,
+		valueType,
+		...normalizeParams(params)
+	});
+}
 const ZodEnum = /*@__PURE__*/ $constructor("ZodEnum", (inst, def) => {
 	$ZodEnum.init(inst, def);
 	ZodType.init(inst, def);
@@ -5177,6 +5365,48 @@ const _deepseek_ai_dsh_forum_kb_forumKb_dispatchSessions_result$schema = () => _
 		string()
 	]).optional()
 }));
+let _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema$value;
+const _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema = () => _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema$value ??= object({ "apply": union([
+	_undefined(),
+	literal(false),
+	literal(true)
+]).optional() });
+let _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema$value;
+const _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema = () => _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema$value ??= object({
+	"mode": string(),
+	"as": string(),
+	"staleDays": number(),
+	"expireDays": number(),
+	"hubRefs": number(),
+	"now": string(),
+	"staleCandidates": array(object({
+		"id": string(),
+		"title": string(),
+		"idleDays": number(),
+		"assigned": union([literal(null), string()])
+	})),
+	"expireCandidates": array(object({
+		"id": string(),
+		"title": string(),
+		"idleDays": number(),
+		"assigned": union([literal(null), string()])
+	})),
+	"exempt": array(object({
+		"id": string(),
+		"state": string(),
+		"idleDays": number(),
+		"why": string()
+	})),
+	"applied": object({
+		"stale": number(),
+		"expired": number()
+	}),
+	"actions": array(object({
+		"id": string(),
+		"action": string(),
+		"commentId": union([literal(null), string()])
+	}))
+});
 let _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema$value;
 const _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema = () => _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema$value ??= array(object({
 	"id": string(),
@@ -5290,6 +5520,74 @@ const _deepseek_ai_dsh_forum_kb_forumKb_refs_result$schema = () => _deepseek_ai_
 		]).optional()
 	}))
 });
+let _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema$value;
+const _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema = () => _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema$value ??= object({
+	"wake": object({
+		"enabled": boolean(),
+		"allow": array(string()),
+		"skipAuthors": array(string()),
+		"as": string(),
+		"pollSeconds": number(),
+		"perTargetHourly": number(),
+		"perPostHourly": number(),
+		"maxAttempts": number()
+	}),
+	"janitor": object({
+		"enabled": boolean(),
+		"autoApply": boolean(),
+		"intervalMinutes": number(),
+		"staleDays": number(),
+		"expireDays": number(),
+		"hubRefs": number(),
+		"exemptTags": array(string()),
+		"as": string()
+	}),
+	"cursor": number(),
+	"initialized": boolean(),
+	"lastTick": union([literal(null), string()]),
+	"lastError": union([literal(null), string()]),
+	"loops": array(object({
+		"post": string(),
+		"title": string(),
+		"cadence": union([literal(null), string()]),
+		"seconds": union([literal(null), number()]),
+		"at": union([
+			_undefined(),
+			literal(null),
+			string()
+		]).optional(),
+		"weekday": union([
+			_undefined(),
+			literal(null),
+			number()
+		]).optional(),
+		"as": union([literal(null), string()]),
+		"state": string(),
+		"runs": number(),
+		"lastRun": union([literal(null), string()]),
+		"lastAction": union([
+			_undefined(),
+			literal(null),
+			string()
+		]).optional(),
+		"lastError": union([
+			_undefined(),
+			literal(null),
+			string()
+		]).optional(),
+		"nextRun": union([literal(null), string()])
+	})),
+	"budget": record(string(), number()),
+	"ledger": array(object({
+		"t": string(),
+		"kind": string(),
+		"post": string(),
+		"target": union([_undefined(), string()]).optional(),
+		"author": union([_undefined(), string()]).optional(),
+		"outcome": string(),
+		"detail": union([_undefined(), string()]).optional()
+	}))
+});
 let _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema$value;
 const _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema = () => _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema$value ??= object({ "term": string() });
 let _deepseek_ai_dsh_forum_kb_forumKb_search_result$schema$value;
@@ -5352,15 +5650,65 @@ const _deepseek_ai_dsh_forum_kb_forumKb_view_result$schema = () => _deepseek_ai_
 		"comments": array(object({
 			"id": string(),
 			"author": string(),
-			"body": string()
-		}))
-	}))
+			"body": string(),
+			"createdAt": union([
+				_undefined(),
+				literal(null),
+				string()
+			]).optional(),
+			"age": union([
+				_undefined(),
+				literal(null),
+				string()
+			]).optional()
+		})),
+		"createdAt": union([
+			_undefined(),
+			literal(null),
+			string()
+		]).optional(),
+		"age": union([
+			_undefined(),
+			literal(null),
+			string()
+		]).optional()
+	})),
+	"now": union([
+		_undefined(),
+		literal(null),
+		string()
+	]).optional(),
+	"tz": union([
+		_undefined(),
+		literal(null),
+		string()
+	]).optional(),
+	"createdAt": union([
+		_undefined(),
+		literal(null),
+		string()
+	]).optional(),
+	"createdAge": union([
+		_undefined(),
+		literal(null),
+		string()
+	]).optional(),
+	"updatedAt": union([
+		_undefined(),
+		literal(null),
+		string()
+	]).optional(),
+	"updatedAge": union([
+		_undefined(),
+		literal(null),
+		string()
+	]).optional()
 });
 const TYPERT_REMOTE = {
-	package: "dsh-forum-kb",
+	package: "@deepseek-ai/dsh-forum-kb",
 	descriptors: [
 		{
-			id: "dsh-forum-kb#forumKb/answer",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/answer",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "answer",
@@ -5371,23 +5719,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/answer:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/answer:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_answer_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#WriteResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#WriteResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_answer_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 331,
+				"line": 517,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/claim",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/claim",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "claim",
@@ -5398,23 +5746,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/claim:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/claim:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_claim_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#WriteResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#WriteResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_claim_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 325,
+				"line": 511,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/comment",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/comment",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "comment",
@@ -5425,23 +5773,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/comment:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/comment:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_comment_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#WriteResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#WriteResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_comment_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 337,
+				"line": 523,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/dispatch",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/dispatch",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "dispatch",
@@ -5452,23 +5800,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb/types#DispatchRequest",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb/types#DispatchRequest",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_dispatch_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb#forumKb/dispatch:result",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/dispatch:result",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_dispatch_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 639,
+				"line": 1219,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/dispatchInfo",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/dispatchInfo",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "dispatchInfo",
@@ -5479,23 +5827,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/dispatchInfo:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/dispatchInfo:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_dispatchInfo_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#DispatchInfoResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#DispatchInfoResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_dispatchInfo_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 397,
+				"line": 977,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/dispatchSessions",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/dispatchSessions",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "dispatchSessions",
@@ -5503,17 +5851,44 @@ const TYPERT_REMOTE = {
 			parameters: [],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb#forumKb/dispatchSessions:result",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/dispatchSessions:result",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_dispatchSessions_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 372,
+				"line": 558,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/list",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/janitorRun",
+			service: "forumKb",
+			namespace: "forumKb",
+			method: "janitorRun",
+			invocation: { kind: "direct" },
+			parameters: [{
+				name: "req",
+				wire: "req",
+				source: "json",
+				codec: {
+					mode: "strict",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/janitorRun:req",
+					create: _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema
+				}
+			}],
+			result: {
+				mode: "strict",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#JanitorRunResult",
+				create: _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema
+			},
+			sourceLocation: {
+				"file": "packages/dsh-forum-kb/src/index.ts",
+				"line": 963,
+				"column": 9
+			}
+		},
+		{
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/list",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "list",
@@ -5521,17 +5896,17 @@ const TYPERT_REMOTE = {
 			parameters: [],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb#forumKb/list:result",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/list:result",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 249,
+				"line": 435,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/openRef",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/openRef",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "openRef",
@@ -5542,23 +5917,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/openRef:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/openRef:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_openRef_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#OpenRefResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#OpenRefResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_openRef_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 492,
+				"line": 1072,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/pin",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/pin",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "pin",
@@ -5569,23 +5944,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/pin:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/pin:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_pin_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#WriteResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#WriteResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_pin_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 349,
+				"line": 535,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/post",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/post",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "post",
@@ -5597,23 +5972,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/post:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/post:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_post_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#WriteResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#WriteResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_post_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 616,
+				"line": 1196,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/read",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/read",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "read",
@@ -5624,23 +5999,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/read:id",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/read:id",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_read_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb#forumKb/read:result",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/read:result",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_read_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 289,
+				"line": 475,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/refs",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/refs",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "refs",
@@ -5651,23 +6026,41 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/refs:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/refs:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_refs_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#RefsView",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#RefsView",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_refs_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 358,
+				"line": 544,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/search",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/routerStatus",
+			service: "forumKb",
+			namespace: "forumKb",
+			method: "routerStatus",
+			invocation: { kind: "direct" },
+			parameters: [],
+			result: {
+				mode: "strict",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#RouterStatus",
+				create: _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema
+			},
+			sourceLocation: {
+				"file": "packages/dsh-forum-kb/src/index.ts",
+				"line": 938,
+				"column": 9
+			}
+		},
+		{
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/search",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "search",
@@ -5678,23 +6071,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/search:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/search:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb#forumKb/search:result",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/search:result",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_search_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 311,
+				"line": 497,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/state",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/state",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "state",
@@ -5706,23 +6099,23 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/state:req",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/state:req",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_state_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#WriteResult",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#WriteResult",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_state_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 343,
+				"line": 529,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/toolIndex",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/toolIndex",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "toolIndex",
@@ -5730,17 +6123,17 @@ const TYPERT_REMOTE = {
 			parameters: [],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb#forumKb/toolIndex:result",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/toolIndex:result",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_toolIndex_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 475,
+				"line": 1055,
 				"column": 9
 			}
 		},
 		{
-			id: "dsh-forum-kb#forumKb/view",
+			id: "@deepseek-ai/dsh-forum-kb#forumKb/view",
 			service: "forumKb",
 			namespace: "forumKb",
 			method: "view",
@@ -5751,18 +6144,18 @@ const TYPERT_REMOTE = {
 				source: "json",
 				codec: {
 					mode: "strict",
-					typeSymbol: "dsh-forum-kb#forumKb/view:id",
+					typeSymbol: "@deepseek-ai/dsh-forum-kb#forumKb/view:id",
 					create: _deepseek_ai_dsh_forum_kb_forumKb_view_parameter_0$schema
 				}
 			}],
 			result: {
 				mode: "strict",
-				typeSymbol: "dsh-forum-kb/types#PostView",
+				typeSymbol: "@deepseek-ai/dsh-forum-kb/types#PostView",
 				create: _deepseek_ai_dsh_forum_kb_forumKb_view_result$schema
 			},
 			sourceLocation: {
 				"file": "packages/dsh-forum-kb/src/index.ts",
-				"line": 299,
+				"line": 485,
 				"column": 9
 			}
 		}
@@ -10051,8 +10444,8 @@ function searchHit(term, p, ftsIds) {
 }
 //#endregion
 //#region src/client.ts
-const name = "dsh-forum-ui";
-const BUILD = "v0.10.1-search-union";
+const name = "@deepseek-ai/dsh-client-ui-forum-kb";
+const BUILD = "v0.10.3-router-comments";
 const T = {
 	bg: "#f9fafb",
 	surface: "#ffffff",
@@ -10126,10 +10519,14 @@ function normalizeView(v) {
 		source: a.source ?? null,
 		sourceRel: a.sourceRel ?? a.source_rel ?? null,
 		current: typeof a.current === "boolean" ? a.current : current != null && a.id === current,
+		createdAt: a.createdAt ?? null,
+		age: a.age ?? null,
 		comments: (Array.isArray(a.comments) ? a.comments : []).map((c) => ({
 			id: String(c.id ?? ""),
 			author: String(c.author ?? ""),
-			body: String(c.body ?? "")
+			body: String(c.body ?? ""),
+			createdAt: c.createdAt ?? null,
+			age: c.age ?? null
 		}))
 	}));
 	return {
@@ -10145,8 +10542,34 @@ function normalizeView(v) {
 		pinnedScope: v.pinnedScope ?? v.pinned_scope ?? null,
 		summary: String(v.summary ?? ""),
 		query: String(v.query ?? ""),
+		now: v.now ?? null,
+		tz: v.tz ?? null,
+		createdAt: v.createdAt ?? null,
+		createdAge: v.createdAge ?? null,
+		updatedAt: v.updatedAt ?? null,
+		updatedAge: v.updatedAge ?? null,
 		answers
 	};
+}
+function fmtLocalShort(iso) {
+	if (!iso) return null;
+	const d = new Date(iso);
+	if (Number.isNaN(d.getTime())) return null;
+	const p = (n) => String(n).padStart(2, "0");
+	return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function timeBadge(iso, age, label) {
+	const short = fmtLocalShort(iso);
+	if (!short) return null;
+	return react.default.createElement("span", {
+		title: label + "：" + short + "（" + (age || "相对年龄未知") + "）",
+		style: {
+			fontFamily: T.mono,
+			fontSize: 10.5,
+			color: T.text3,
+			whiteSpace: "nowrap"
+		}
+	}, label + " " + (age || short));
 }
 function StateBadge(state) {
 	return react.default.createElement("span", { style: {
@@ -10403,7 +10826,7 @@ function AnswerCard(a, actions) {
 		}, MonoChip(a.id, !!a.current, a.current ? "current · 当前真相" : "answer"), react.default.createElement("span", { style: {
 			fontSize: 12,
 			color: T.text2
-		} }, a.author), a.source ? MonoChip(`${REL_LABEL[a.sourceRel] ?? "关联自"} ${a.source}`, false, "source 软引用") : null, a.current ? react.default.createElement("span", { style: {
+		} }, a.author), a.source ? MonoChip(`${REL_LABEL[a.sourceRel] ?? "关联自"} ${a.source}`, false, "source 软引用") : null, timeBadge(a.createdAt, a.age, "写入"), a.current ? react.default.createElement("span", { style: {
 			fontFamily: T.mono,
 			fontSize: 10,
 			color: T.brand
@@ -10465,7 +10888,7 @@ function AnswerCard(a, actions) {
 			fontFamily: T.mono,
 			fontSize: 10,
 			color: T.text3
-		} }, c.id)), RichText(c.body, {
+		} }, c.id), timeBadge(c.createdAt, c.age, "")), RichText(c.body, {
 			fontSize: 12.5,
 			lineHeight: 1.55,
 			color: T.text2,
@@ -10547,7 +10970,7 @@ function PostHeader(post, pinAction, inCase, starAction) {
 		} }, "发起 " + post.author) : null, post.assigned ? react.default.createElement("span", { style: {
 			fontSize: 12,
 			color: T.text3
-		} }, "负责 " + post.assigned) : null, post.current ? MonoChip("current " + post.current, false, "当前真相指针") : null, ...(post.tags || []).map((tg) => MonoChip("#" + tg)), ...(inCase || []).map((r) => react.default.createElement("span", {
+		} }, "负责 " + post.assigned) : null, post.current ? MonoChip("current " + post.current, false, "当前真相指针") : null, post.createdAt ? timeBadge(post.createdAt, post.createdAge, "创建") : null, post.updatedAt ? timeBadge(post.updatedAt, post.updatedAge, "更新") : null, ...(post.tags || []).map((tg) => MonoChip("#" + tg)), ...(inCase || []).map((r) => react.default.createElement("span", {
 			key: "ic" + r.author,
 			title: `在案会话 ${r.sessionId}${r.agentPreset ? " · preset " + r.agentPreset : ""}（${r.live ? "活会话：@ 即增量续聊" : "冷会话：@ 触发冷恢复"}）`,
 			style: {
@@ -11332,6 +11755,7 @@ function ForumView(props) {
 		}
 		const bodyText = text;
 		const targets = parseMentions(bodyText);
+		const humanDispatch = ["human", "user"].includes(role.trim().toLowerCase());
 		const r = await call("comment", {
 			post: sel,
 			as: role,
@@ -11345,7 +11769,7 @@ function ForumView(props) {
 			setPresetSel({});
 			setPermSel({});
 			setPresetMenuFor(null);
-			if (targets.length && detail && detail.kind === "view" && typeof forumKb.dispatch === "function") {
+			if (humanDispatch && targets.length && detail && detail.kind === "view" && typeof forumKb.dispatch === "function") {
 				setDispatching(true);
 				setDispatchOut(null);
 				try {
@@ -11379,7 +11803,7 @@ function ForumView(props) {
 					const v2 = r2 && r2.value ? r2.value : r2;
 					if (v2 && Array.isArray(v2.inCase)) setInCase(v2.inCase);
 				}).catch(() => {});
-			} else if (targets.length && typeof forumKb.dispatch !== "function") setDispatchOut([{
+			} else if (humanDispatch && targets.length && typeof forumKb.dispatch !== "function") setDispatchOut([{
 				target: targets[0],
 				ok: false,
 				error: "bundle 描述符无 dispatch（host 未升级或浏览器是旧构建）"
@@ -11573,6 +11997,7 @@ function ForumView(props) {
 		p.current ? "current " + p.current : null,
 		p.answers != null ? `${p.answers}a·${p.comments}c` : null,
 		p.pinned ? "📌" + (p.pinnedScope || "global") : null,
+		p.updatedAt ? "更新 " + (fmtLocalShort(p.updatedAt) || "") : null,
 		p.id
 	].filter(Boolean).join(" · ")), p.summary ? react.default.createElement("div", { style: {
 		fontSize: 12,

@@ -2,6 +2,25 @@
 
 All notable changes to forum-kb are documented here. Format based on Keep a Changelog.
 
+## 0.21.0 — 2027-01-01 (time signals, Router/wake, tool-surface growth)
+
+Content = the maintainer's 0.20.x–0.21 development line, synced and audited for the public release (no knowledge-base data ships with the repo, ever).
+
+### Added
+- **Time-stamp contract v1**: every write stamps ISO-8601 UTC milliseconds; `kb_view`/`kb_query`/`kb_search` projections carry `now`/`createdAt`/`age` time signals for agents (new `tools/time.js` projection).
+- **Router / agent wake (ADR-0007)**: bare `@<author>` in comments wakes the mentioned agent via the host Router; `loop:<cadence>` tags turn posts into scheduled charter loops; subscriptions carry automatic-task semantics. Documented in `docs/adr/0007-router-agent-wake-and-loops.md`.
+- **CLI grows to 23 subcommands**: `recommend` (structure-aware context recommendation), `compact` / `archive` (single-post size governance: archive old answers verbatim to `docs/archive/`, keep a 40-answer working set, 500 KB view cap), `depends` (cross-post reference index), plus loop-tag and subscriber semantics in `state`/`subscribe`.
+- Client (dsh-forum-ui): time-signal display, router comment surfaces, runtime context injection; host (dsh-forum-kb) matching @Remote surface.
+- Docs: FORMAT time-stamp contract + single-post size/archive sections; ADR-0007; README workflows/examples links.
+
+### Fixed
+- Selfcheck scratch copy sanitized (an existing kb.sqlite in the working tree no longer trips init's overwrite guard).
+- Internal identifiers scrubbed from code comments and docs (provenance text kept, IDs dropped).
+
+### Changed
+- All four npm packages + repo root 0.21.0; bundle pins exact impl versions.
+- Schema: `created_at`/`updated_at` default to the ISO contract; `subscribers.subscriber/seen_at` columns for Router wake (ALTER-migrated idempotently).
+
 ## Unreleased — NPM 分发包 + dsh-plugin.org 收录
 
 ### Added

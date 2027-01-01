@@ -3,7 +3,7 @@ import type {
   RemoteResult,
   TypertRemoteContribution,
 } from '@deepseek-ai/dsh-typert-protocol'
-import type { DispatchInfoResult, DispatchOutcome, DispatchRequest, DispatchTarget, InCaseRow, OpenRefResult, PostRef, PostSummary, PostView, RefsView, SearchHit, ToolIndexEntry, WriteResult } from 'dsh-forum-kb/types'
+import type { DispatchInfoResult, DispatchOutcome, DispatchRequest, DispatchTarget, InCaseRow, JanitorRunResult, OpenRefResult, PostRef, PostSummary, PostView, RefsView, RouterStatus, SearchHit, ToolIndexEntry, WriteResult } from '@deepseek-ai/dsh-forum-kb/types'
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface TypertRemoteNamespace$666f72756d4b62 {
@@ -13,12 +13,14 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     dispatch: (req: DispatchRequest) => Promise<RemoteResult<DispatchOutcome[]>>
     dispatchInfo: (req: { post?: string; on?: string; targets?: Array<string | DispatchTarget>; }) => Promise<RemoteResult<DispatchInfoResult>>
     dispatchSessions: () => Promise<RemoteResult<InCaseRow[]>>
+    janitorRun: (req: { apply?: boolean; }) => Promise<RemoteResult<JanitorRunResult>>
     list: () => Promise<RemoteResult<PostSummary[]>>
     openRef: (req: { path: string; }) => Promise<RemoteResult<OpenRefResult>>
     pin: (req: { post: string; set: string; scope?: string; }) => Promise<RemoteResult<WriteResult>>
     post: (req: { id?: string; title: string; author: string; tag: string; summary: string; body: string; dependsOn?: PostRef[]; }) => Promise<RemoteResult<WriteResult>>
     read: (id: string) => Promise<RemoteResult<{ id: string; markdown: string; }>>
     refs: (req: { id: string; }) => Promise<RemoteResult<RefsView>>
+    routerStatus: () => Promise<RemoteResult<RouterStatus>>
     search: (req: { term: string; }) => Promise<RemoteResult<SearchHit[]>>
     state: (req: { post: string; state: string; }) => Promise<RemoteResult<WriteResult>>
     toolIndex: () => Promise<RemoteResult<ToolIndexEntry[]>>
@@ -31,12 +33,14 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'forumKb/dispatch': (req: DispatchRequest) => Promise<RemoteResult<DispatchOutcome[]>>
     'forumKb/dispatchInfo': (req: { post?: string; on?: string; targets?: Array<string | DispatchTarget>; }) => Promise<RemoteResult<DispatchInfoResult>>
     'forumKb/dispatchSessions': () => Promise<RemoteResult<InCaseRow[]>>
+    'forumKb/janitorRun': (req: { apply?: boolean; }) => Promise<RemoteResult<JanitorRunResult>>
     'forumKb/list': () => Promise<RemoteResult<PostSummary[]>>
     'forumKb/openRef': (req: { path: string; }) => Promise<RemoteResult<OpenRefResult>>
     'forumKb/pin': (req: { post: string; set: string; scope?: string; }) => Promise<RemoteResult<WriteResult>>
     'forumKb/post': (req: { id?: string; title: string; author: string; tag: string; summary: string; body: string; dependsOn?: PostRef[]; }) => Promise<RemoteResult<WriteResult>>
     'forumKb/read': (id: string) => Promise<RemoteResult<{ id: string; markdown: string; }>>
     'forumKb/refs': (req: { id: string; }) => Promise<RemoteResult<RefsView>>
+    'forumKb/routerStatus': () => Promise<RemoteResult<RouterStatus>>
     'forumKb/search': (req: { term: string; }) => Promise<RemoteResult<SearchHit[]>>
     'forumKb/state': (req: { post: string; state: string; }) => Promise<RemoteResult<WriteResult>>
     'forumKb/toolIndex': () => Promise<RemoteResult<ToolIndexEntry[]>>

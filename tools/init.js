@@ -21,7 +21,7 @@ if (fs.existsSync(DB_PATH)) fs.rmSync(DB_PATH);
 const db = new DatabaseSync(DB_PATH);
 schema.apply(db);
 
-const T = new Date().toISOString().slice(0, 19).replace('T', ' ');
+const T = new Date().toISOString(); // 时间戳契约 v1：ISO-8601 UTC 毫秒 + Z
 const insertPost = db.prepare(
   `INSERT INTO posts (id, title, author, tags, state, current, assigned, entry, summary, depends_on, created_at, updated_at)
    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`

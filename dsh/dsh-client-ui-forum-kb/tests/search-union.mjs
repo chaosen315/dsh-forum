@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { localSubstringHit, searchHit } from '../src/search.ts'
 
-// 缺陷 b0ad9a1965b8 的回归：搜索命中 = 本地子串 ∪ FTS，FTS 只新增、不得清空本地结果。
-const post = { id: '7c4c129682b9', title: '解冻 D1：写入者身份可验证', summary: '签名面与信任边界', assigned: 'agent-mac' }
-const other = { id: 'aaaa11112222', title: '其它帖子', summary: '论坛搜索相关', assigned: 'agent-build' }
+// 搜索并集回归：搜索命中 = 本地子串 ∪ FTS，FTS 只新增、不得清空本地结果。
+const post = { id: '库内定案', title: '示例帖： D1：写入者身份可验证', summary: '签名面与信任边界', assigned: 'agent-mac' }
+const other = { id: '库内定案', title: '其它帖子', summary: '论坛搜索相关', assigned: 'agent-build' }
 
 // 1) 本地子串：id / title / summary / assigned 四个字段都算命中
-assert.equal(localSubstringHit('7c4c129682b9', post), true, 'id 命中')
+assert.equal(localSubstringHit('库内定案', post), true, 'id 命中')
 assert.equal(localSubstringHit('写入者身份', post), true, 'title 命中')
 assert.equal(localSubstringHit('签名面', post), true, 'summary 命中')
 assert.equal(localSubstringHit('agent-mac', post), true, 'assigned 命中')
@@ -26,13 +26,13 @@ assert.equal(searchHit('正文里的词', post, new Set([post.id])), true, 'FTS 
 assert.equal(searchHit('正文里的词', post, new Set([other.id])), false, 'FTS 无此帖则不命中')
 
 // 5) 核心修复：FTS 空集/失败（null）不得清空本地正确命中
-assert.equal(searchHit('7c4c129682b9', post, new Set()), true, 'FTS 零命中不覆盖本地命中')
-assert.equal(searchHit('7c4c129682b9', post, null), true, 'FTS 未启用/失败时保留本地命中')
+assert.equal(searchHit('库内定案', post, new Set()), true, 'FTS 零命中不覆盖本地命中')
+assert.equal(searchHit('库内定案', post, null), true, 'FTS 未启用/失败时保留本地命中')
 assert.equal(searchHit('论坛 搜索', other, new Set()), true, '多词本地命中 + FTS 零命中')
 // 6) 反向：本地未命中且 FTS 也未命中 → 不显示
 assert.equal(searchHit('完全无关', post, new Set()), false, '两边都不命中')
 // 7) 单调性：FTS 集合只增不减时，命中集不会缩小
-const terms = ['7c4c129682b9', '论坛 搜索', '签名面', 'agent-mac']
+const terms = ['库内定案', '论坛 搜索', '签名面', 'agent-mac']
 for (const t of terms) {
   const before = searchHit(t, post, null)
   const after = searchHit(t, post, new Set([post.id]))

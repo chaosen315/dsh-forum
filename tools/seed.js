@@ -17,7 +17,7 @@ if (fs.existsSync(DB_PATH)) fs.rmSync(DB_PATH);
 const db = new DatabaseSync(DB_PATH);
 db.exec(fs.readFileSync(path.join(ROOT, 'schema.sql'), 'utf8'));
 
-const T = '2026-01-15 00:00:00'; // 固定时间戳，保证 seed 可复现（固定测试床）
+const T = '2026-01-15T00:00:00.000Z'; // 固定时间戳（契约 v1：ISO-8601 UTC 毫秒 + Z），保证 seed 可复现
 const insertPost = db.prepare(
   `INSERT INTO posts (id, title, author, tags, state, current, assigned, entry, summary, depends_on, created_at, updated_at)
    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`

@@ -5,12 +5,15 @@ const fs = require('node:fs');
 const { DatabaseSync } = require('node:sqlite');
 const { renderPost } = require('./render.js');
 const schema = require('./schema.js');
+const time = require('./time.js');
+const PROJ = require('./projection.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const db = new DatabaseSync(path.join(ROOT, 'kb.sqlite'));
 schema.apply(db); // 幂等迁移后再读，保证存量库也有 pinned/pinned_scope 列
 
 const errors = [];
+const warns = [];
 const ok = (cond, msg) => { if (!cond) errors.push(msg); };
 const VALID_STATE = new Set(['active', 'waiting', 'done', 'archived']);
 const VALID_REL = new Set(['extends', 'supersedes', 'relates-to']);
@@ -36,7 +39,7 @@ for (const p of posts) {
   try { tags = JSON.parse(p.tags); } catch { tags = null; }
   ok(Array.isArray(tags) && tags.every((t) => typeof t === 'string' && t.length > 0),
     `post ${p.id}: tags 非法 (${p.tags})`);
-  // 置顶（f0442aa0f3b3 P0）：pinned ∈ {0,1}；置顶时 scope 为空（全局）或 ∈ 该帖 tags；
+  // 置顶（P0）：pinned ∈ {0,1}；置顶时 scope 为空（全局）或 ∈ 该帖 tags；
   // 未置顶不得残留 pinned_scope。
   ok(p.pinned === 0 || p.pinned === 1, `post ${p.id}: pinned 非法 (${p.pinned})`);
   const pscope = p.pinned_scope == null ? '' : String(p.pinned_scope).trim();
@@ -143,6 +146,35 @@ for (const p of posts) {
   }
 }
 
+// 3b. 时间戳契约（2026-10-31 时间信号盲区修复）：
+// 所有时间字段 = ISO-8601 UTC 毫秒 + 显式 Z；updated_at ≥ created_at；reply 不早于帖创建。
+// 格式兜底也防「旧版写入器把裸值再次写回」——迁移（tools/schema.js）与校验双防线。
+for (const p of posts) {
+  ok(time.isStoredTs(p.created_at), 'post ' + p.id + ': created_at 非时间戳契约格式 (' + p.created_at + ')');
+  ok(time.isStoredTs(p.updated_at), 'post ' + p.id + ': updated_at 非时间戳契约格式 (' + p.updated_at + ')');
+  if (time.isStoredTs(p.created_at) && time.isStoredTs(p.updated_at)) {
+    ok(p.updated_at >= p.created_at, 'post ' + p.id + ': updated_at 早于 created_at (' + p.updated_at + ' < ' + p.created_at + ')');
+  }
+  for (const r of db.prepare('SELECT id, kind, created_at FROM replies WHERE post_id = ? ORDER BY rowid').all(p.id)) {
+    ok(time.isStoredTs(r.created_at), 'post ' + p.id + '/' + r.id + ': created_at 非时间戳契约格式 (' + r.created_at + ')');
+    if (time.isStoredTs(r.created_at) && time.isStoredTs(p.created_at)) {
+      ok(r.created_at >= p.created_at, 'post ' + p.id + '/' + r.id + ': created_at 早于帖创建 (' + r.created_at + ' < ' + p.created_at + ')');
+    }
+  }
+}
+
+// 9. 单帖体积：full view 投影 ≤ 传输上限（host `kb view` stdout maxBytes=500000，超限保尾丢头 →
+//    JSON.parse 失败 → GUI 退回 markdown 回退 / kb_view full 报错）。与 tools/kb.js 写入拦截同一计量
+//    （tools/projection.js）：超限 = error；超过 80% = 告警（非致命），提示开新帖或 kb compact。
+for (const p of posts) {
+  const bytes = PROJ.postBytes(db, p);
+  if (bytes > PROJ.VIEW_LIMIT_BYTES) {
+    errors.push(`post ${p.id}: view 投影超限（${bytes} B > ${PROJ.VIEW_LIMIT_BYTES} B）——GUI/kb_view full 读会渲染失败；处置：node tools/kb.js compact ${p.id} --apply（归档压缩旧 answer）或开新帖承接`);
+  } else if (bytes > PROJ.VIEW_LIMIT_BYTES * PROJ.WARN_RATIO) {
+    warns.push(`post ${p.id}: view 投影 ${PROJ.fmtKb(bytes)}，已超上限的 ${Math.round(PROJ.WARN_RATIO * 100)}%——接近上限时写入会被 kb.js 拦截，请尽早开新帖承接（新帖 query 以本帖 current 为依据）`);
+  }
+}
+
 // md 渲染一致性
 const postsDir = path.join(ROOT, 'posts');
 for (const p of posts) {
@@ -156,10 +188,11 @@ for (const p of posts) {
   if (onDisk !== expected) errors.push(`post ${p.id}: md 渲染与 DB 不一致（请重跑 node tools/render.js）`);
 }
 
+for (const w of warns) console.error('  ! ' + w);
 if (errors.length) {
   console.error(`✗ 校验失败：${errors.length} 项问题`);
   for (const e of errors) console.error('  - ' + e);
   process.exit(1);
 } else {
-  console.log(`✓ 校验通过：${posts.length} 帖，格式 seam 全部良构`);
+  console.log(`✓ 校验通过：${posts.length} 帖，格式 seam 全部良构${warns.length ? `（${warns.length} 条体积告警，见上）` : ''}`);
 }

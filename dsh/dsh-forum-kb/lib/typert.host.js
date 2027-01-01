@@ -131,6 +131,46 @@ const _deepseek_ai_dsh_forum_kb_forumKb_dispatchSessions_result$schema = () => (
   'agentPreset': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
   'watermark': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
 })))
+let _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema$value
+const _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema = () => (_deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema$value ??= z.object({
+  'apply': z.union([z.undefined(), z.literal(false), z.literal(true)]).optional(),
+}))
+let _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema$value
+const _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema = () => (_deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema$value ??= z.object({
+  'mode': z.string(),
+  'as': z.string(),
+  'staleDays': z.number(),
+  'expireDays': z.number(),
+  'hubRefs': z.number(),
+  'now': z.string(),
+  'staleCandidates': z.array(z.object({
+  'id': z.string(),
+  'title': z.string(),
+  'idleDays': z.number(),
+  'assigned': z.union([z.literal(null), z.string()]),
+})),
+  'expireCandidates': z.array(z.object({
+  'id': z.string(),
+  'title': z.string(),
+  'idleDays': z.number(),
+  'assigned': z.union([z.literal(null), z.string()]),
+})),
+  'exempt': z.array(z.object({
+  'id': z.string(),
+  'state': z.string(),
+  'idleDays': z.number(),
+  'why': z.string(),
+})),
+  'applied': z.object({
+  'stale': z.number(),
+  'expired': z.number(),
+}),
+  'actions': z.array(z.object({
+  'id': z.string(),
+  'action': z.string(),
+  'commentId': z.union([z.literal(null), z.string()]),
+})),
+}))
 let _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema$value
 const _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema = () => (_deepseek_ai_dsh_forum_kb_forumKb_list_result$schema$value ??= z.array(z.object({
   'id': z.string(),
@@ -220,6 +260,58 @@ const _deepseek_ai_dsh_forum_kb_forumKb_refs_result$schema = () => (_deepseek_ai
   'title': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
 })),
 }))
+let _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema$value
+const _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema = () => (_deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema$value ??= z.object({
+  'wake': z.object({
+  'enabled': z.boolean(),
+  'allow': z.array(z.string()),
+  'skipAuthors': z.array(z.string()),
+  'as': z.string(),
+  'pollSeconds': z.number(),
+  'perTargetHourly': z.number(),
+  'perPostHourly': z.number(),
+  'maxAttempts': z.number(),
+}),
+  'janitor': z.object({
+  'enabled': z.boolean(),
+  'autoApply': z.boolean(),
+  'intervalMinutes': z.number(),
+  'staleDays': z.number(),
+  'expireDays': z.number(),
+  'hubRefs': z.number(),
+  'exemptTags': z.array(z.string()),
+  'as': z.string(),
+}),
+  'cursor': z.number(),
+  'initialized': z.boolean(),
+  'lastTick': z.union([z.literal(null), z.string()]),
+  'lastError': z.union([z.literal(null), z.string()]),
+  'loops': z.array(z.object({
+  'post': z.string(),
+  'title': z.string(),
+  'cadence': z.union([z.literal(null), z.string()]),
+  'seconds': z.union([z.literal(null), z.number()]),
+  'at': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'weekday': z.union([z.undefined(), z.literal(null), z.number()]).optional(),
+  'as': z.union([z.literal(null), z.string()]),
+  'state': z.string(),
+  'runs': z.number(),
+  'lastRun': z.union([z.literal(null), z.string()]),
+  'lastAction': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'lastError': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'nextRun': z.union([z.literal(null), z.string()]),
+})),
+  'budget': z.record(z.string(), z.number()),
+  'ledger': z.array(z.object({
+  't': z.string(),
+  'kind': z.string(),
+  'post': z.string(),
+  'target': z.union([z.undefined(), z.string()]).optional(),
+  'author': z.union([z.undefined(), z.string()]).optional(),
+  'outcome': z.string(),
+  'detail': z.union([z.undefined(), z.string()]).optional(),
+})),
+}))
 let _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema$value
 const _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema = () => (_deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema$value ??= z.object({
   'term': z.string(),
@@ -281,18 +373,28 @@ const _deepseek_ai_dsh_forum_kb_forumKb_view_result$schema = () => (_deepseek_ai
   'id': z.string(),
   'author': z.string(),
   'body': z.string(),
+  'createdAt': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'age': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
 })),
+  'createdAt': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'age': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
 })),
+  'now': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'tz': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'createdAt': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'createdAge': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'updatedAt': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
+  'updatedAge': z.union([z.undefined(), z.literal(null), z.string()]).optional(),
 }))
 
 export const TYPERT = {
-  package: 'dsh-forum-kb',
+  package: '@deepseek-ai/dsh-forum-kb',
   face: 'host',
   schemas: [
   ],
   invocations: [
     {
-      id: 'dsh-forum-kb#forumKb/answer',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/answer',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'answer',
@@ -304,20 +406,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/answer:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/answer:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_answer_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#WriteResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#WriteResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_answer_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":331,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":939,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/claim',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/claim',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'claim',
@@ -329,20 +431,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/claim:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/claim:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_claim_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#WriteResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#WriteResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_claim_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":325,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":933,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/comment',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/comment',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'comment',
@@ -354,20 +456,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/comment:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/comment:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_comment_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#WriteResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#WriteResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_comment_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":337,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":945,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/dispatch',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/dispatch',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'dispatch',
@@ -379,20 +481,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb/types#DispatchRequest',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb/types#DispatchRequest',
             create: _deepseek_ai_dsh_forum_kb_forumKb_dispatch_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb#forumKb/dispatch:result',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/dispatch:result',
         create: _deepseek_ai_dsh_forum_kb_forumKb_dispatch_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":639,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1768,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/dispatchInfo',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/dispatchInfo',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'dispatchInfo',
@@ -404,20 +506,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/dispatchInfo:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/dispatchInfo:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_dispatchInfo_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#DispatchInfoResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#DispatchInfoResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_dispatchInfo_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":397,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1526,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/dispatchSessions',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/dispatchSessions',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'dispatchSessions',
@@ -426,13 +528,38 @@ export const TYPERT = {
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb#forumKb/dispatchSessions:result',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/dispatchSessions:result',
         create: _deepseek_ai_dsh_forum_kb_forumKb_dispatchSessions_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":372,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":980,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/list',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/janitorRun',
+      service: 'forumKb',
+      namespace: 'forumKb',
+      method: 'janitorRun',
+      invocation: { kind: 'direct' },
+      parameters: [
+        {
+          name: 'req',
+          wire: 'req',
+          source: 'json',
+          codec: {
+            mode: 'strict',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/janitorRun:req',
+            create: _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_parameter_0$schema,
+          },
+        },
+      ],
+      result: {
+        mode: 'strict',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#JanitorRunResult',
+        create: _deepseek_ai_dsh_forum_kb_forumKb_janitorRun_result$schema,
+      },
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1512,"column":9},
+    },
+    {
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/list',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'list',
@@ -441,13 +568,13 @@ export const TYPERT = {
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb#forumKb/list:result',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/list:result',
         create: _deepseek_ai_dsh_forum_kb_forumKb_list_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":249,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":857,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/openRef',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/openRef',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'openRef',
@@ -459,20 +586,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/openRef:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/openRef:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_openRef_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#OpenRefResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#OpenRefResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_openRef_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":492,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1621,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/pin',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/pin',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'pin',
@@ -484,20 +611,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/pin:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/pin:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_pin_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#WriteResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#WriteResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_pin_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":349,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":957,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/post',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/post',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'post',
@@ -510,20 +637,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/post:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/post:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_post_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#WriteResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#WriteResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_post_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":616,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1745,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/read',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/read',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'read',
@@ -535,20 +662,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/read:id',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/read:id',
             create: _deepseek_ai_dsh_forum_kb_forumKb_read_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb#forumKb/read:result',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/read:result',
         create: _deepseek_ai_dsh_forum_kb_forumKb_read_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":289,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":897,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/refs',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/refs',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'refs',
@@ -560,20 +687,35 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/refs:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/refs:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_refs_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#RefsView',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#RefsView',
         create: _deepseek_ai_dsh_forum_kb_forumKb_refs_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":358,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":966,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/search',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/routerStatus',
+      service: 'forumKb',
+      namespace: 'forumKb',
+      method: 'routerStatus',
+      invocation: { kind: 'direct' },
+      parameters: [
+      ],
+      result: {
+        mode: 'strict',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#RouterStatus',
+        create: _deepseek_ai_dsh_forum_kb_forumKb_routerStatus_result$schema,
+      },
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1487,"column":9},
+    },
+    {
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/search',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'search',
@@ -585,20 +727,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/search:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/search:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_search_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb#forumKb/search:result',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/search:result',
         create: _deepseek_ai_dsh_forum_kb_forumKb_search_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":311,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":919,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/state',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/state',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'state',
@@ -611,20 +753,20 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/state:req',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/state:req',
             create: _deepseek_ai_dsh_forum_kb_forumKb_state_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#WriteResult',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#WriteResult',
         create: _deepseek_ai_dsh_forum_kb_forumKb_state_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":343,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":951,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/toolIndex',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/toolIndex',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'toolIndex',
@@ -633,13 +775,13 @@ export const TYPERT = {
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb#forumKb/toolIndex:result',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/toolIndex:result',
         create: _deepseek_ai_dsh_forum_kb_forumKb_toolIndex_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":475,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":1604,"column":9},
     },
     {
-      id: 'dsh-forum-kb#forumKb/view',
+      id: '@deepseek-ai/dsh-forum-kb#forumKb/view',
       service: 'forumKb',
       namespace: 'forumKb',
       method: 'view',
@@ -651,17 +793,17 @@ export const TYPERT = {
           source: 'json',
           codec: {
             mode: 'strict',
-            typeSymbol: 'dsh-forum-kb#forumKb/view:id',
+            typeSymbol: '@deepseek-ai/dsh-forum-kb#forumKb/view:id',
             create: _deepseek_ai_dsh_forum_kb_forumKb_view_parameter_0$schema,
           },
         },
       ],
       result: {
         mode: 'strict',
-        typeSymbol: 'dsh-forum-kb/types#PostView',
+        typeSymbol: '@deepseek-ai/dsh-forum-kb/types#PostView',
         create: _deepseek_ai_dsh_forum_kb_forumKb_view_result$schema,
       },
-      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":299,"column":9},
+      sourceLocation: {"file":"packages/dsh-forum-kb/src/index.ts","line":907,"column":9},
     },
   ],
   model: {
@@ -759,6 +901,20 @@ export const TYPERT = {
           },
           {
             "kind": "method",
+            "name": "routerStatus",
+            "signature": "@Remote(\"routerStatus\") async routerStatus(): Promise<RouterStatus>",
+            "summary": "Router 状态投影（v0.12.0，只读无副作用）：配置摘要 + 水位 + loop 下轮 + 本小时预算 + 台账（最新在前）。",
+            "jsDoc": "/** Router 状态投影（v0.12.0，只读无副作用）：配置摘要 + 水位 + loop 下轮 + 本小时预算 + 台账（最新在前）。 */"
+          },
+          {
+            "kind": "method",
+            "name": "janitorRun",
+            "signature": "@Remote(\"janitorRun\") async janitorRun(req: { apply?: boolean }): Promise<JanitorRunResult>",
+            "summary": "手动跑一次 janitor（v0.12.0）：apply 缺省 false = dry-run；返回候选 / 已执行清单并记台账。",
+            "jsDoc": "/** 手动跑一次 janitor（v0.12.0）：apply 缺省 false = dry-run；返回候选 / 已执行清单并记台账。 */"
+          },
+          {
+            "kind": "method",
             "name": "dispatchInfo",
             "signature": "@Remote(\"dispatchInfo\") async dispatchInfo(req: { post?: string; on?: string; targets?: Array<string | DispatchTarget> }): Promise<DispatchInfoResult>",
             "summary": "派活面投影（v0.7.0，ADR-0004，只读无副作用不入库）： - 带 targets：发派前预览——逐 target 三态 + 组成面（解析链可视化）+ 模型（仅 created） + 「选择仅对新建生效」提示；preset 面 broken 提前暴露，发派前可改。 - 不带 targets：{post} 在案投影 + 全量 preset 名册（composer 二级菜单数据源一次带走）。",
@@ -795,11 +951,11 @@ export const TYPERT = {
         "types": [
           {
             "name": "AnswerView",
-            "declaration": "export interface AnswerView {\n    id: string;\n    author: string;\n    body: string;\n    source: string | null;\n    sourceRel: string | null;\n    current: boolean;\n    comments: CommentView[];\n}"
+            "declaration": "export interface AnswerView {\n    id: string;\n    author: string;\n    body: string;\n    source: string | null;\n    sourceRel: string | null;\n    current: boolean;\n    comments: CommentView[];\n    createdAt?: string | null;\n    age?: string | null;\n}"
           },
           {
             "name": "CommentView",
-            "declaration": "export interface CommentView {\n    id: string;\n    author: string;\n    body: string;\n}"
+            "declaration": "export interface CommentView {\n    id: string;\n    author: string;\n    body: string;\n    createdAt?: string | null;\n    age?: string | null;\n}"
           },
           {
             "name": "DepRef",
@@ -830,6 +986,14 @@ export const TYPERT = {
             "declaration": "export interface InCaseRow {\n    post: string;\n    author: string;\n    sessionId: string;\n    live: boolean;\n    agentPreset?: string | null;\n    watermark?: string | null;\n}"
           },
           {
+            "name": "JanitorConfigFace",
+            "declaration": "export interface JanitorConfigFace {\n    enabled: boolean;\n    autoApply: boolean;\n    intervalMinutes: number;\n    staleDays: number;\n    expireDays: number;\n    hubRefs: number;\n    exemptTags: string[];\n    as: string;\n}"
+          },
+          {
+            "name": "JanitorRunResult",
+            "declaration": "export interface JanitorRunResult {\n    mode: string;\n    as: string;\n    staleDays: number;\n    expireDays: number;\n    hubRefs: number;\n    now: string;\n    staleCandidates: Array<{ id: string; title: string; idleDays: number; assigned: string | null; }>;\n    expireCandidates: Array<{ id: string; title: string; idleDays: number; assigned: string | null; }>;\n    exempt: Array<{ id: string; state: string; idleDays: number; why: string; }>;\n    applied: { stale: number; expired: number; };\n    actions: Array<{ id: string; action: string; commentId: string | null; }>;\n}"
+          },
+          {
             "name": "ModelFace",
             "declaration": "export interface ModelFace {\n    provider: string;\n    model: string;\n    reasoningEffort?: string;\n}"
           },
@@ -851,7 +1015,7 @@ export const TYPERT = {
           },
           {
             "name": "PostView",
-            "declaration": "export interface PostView {\n    id: string;\n    title: string;\n    author: string;\n    tags: string[];\n    state: string;\n    current: string | null;\n    assigned: string | null;\n    entry: number;\n    summary: string;\n    pinned?: number;\n    pinnedScope?: string | null;\n    dependsOn?: PostRef[];\n    query: string | null;\n    answers: AnswerView[];\n}"
+            "declaration": "export interface PostView {\n    id: string;\n    title: string;\n    author: string;\n    tags: string[];\n    state: string;\n    current: string | null;\n    assigned: string | null;\n    entry: number;\n    summary: string;\n    pinned?: number;\n    pinnedScope?: string | null;\n    dependsOn?: PostRef[];\n    query: string | null;\n    answers: AnswerView[];\n    now?: string | null;\n    tz?: string | null;\n    createdAt?: string | null;\n    createdAge?: string | null;\n    updatedAt?: string | null;\n    updatedAge?: string | null;\n}"
           },
           {
             "name": "PresetFace",
@@ -866,12 +1030,28 @@ export const TYPERT = {
             "declaration": "export interface RefsView {\n    id: string;\n    kind: string;\n    inbound: RefHit[];\n    outbound: DepRef[];\n}"
           },
           {
+            "name": "RouterLedgerRow",
+            "declaration": "export interface RouterLedgerRow {\n    t: string;\n    kind: string;\n    post: string;\n    target?: string;\n    author?: string;\n    outcome: string;\n    detail?: string;\n}"
+          },
+          {
+            "name": "RouterLoopFace",
+            "declaration": "export interface RouterLoopFace {\n    post: string;\n    title: string;\n    cadence: string | null;\n    seconds: number | null;\n    at?: string | null;\n    weekday?: number | null;\n    as: string | null;\n    state: string;\n    runs: number;\n    lastRun: string | null;\n    lastAction?: string | null;\n    lastError?: string | null;\n    nextRun: string | null;\n}"
+          },
+          {
+            "name": "RouterStatus",
+            "declaration": "export interface RouterStatus {\n    wake: WakeConfigFace;\n    janitor: JanitorConfigFace;\n    cursor: number;\n    initialized: boolean;\n    lastTick: string | null;\n    lastError: string | null;\n    loops: RouterLoopFace[];\n    budget: Record<string, number>;\n    ledger: RouterLedgerRow[];\n}"
+          },
+          {
             "name": "SearchHit",
             "declaration": "export interface SearchHit {\n    id: string;\n    title: string;\n    state: string;\n    current: string | null;\n    summary: string;\n}"
           },
           {
             "name": "ToolIndexEntry",
             "declaration": "export interface ToolIndexEntry {\n    name: string;\n    description?: string;\n}"
+          },
+          {
+            "name": "WakeConfigFace",
+            "declaration": "export interface WakeConfigFace {\n    enabled: boolean;\n    allow: string[];\n    skipAuthors: string[];\n    as: string;\n    pollSeconds: number;\n    perTargetHourly: number;\n    perPostHourly: number;\n    maxAttempts: number;\n}"
           },
           {
             "name": "WriteResult",

@@ -1,4 +1,4 @@
-// dsh-forum-ui — client（浏览器半）：论坛面板。
+// @deepseek-ai/dsh-client-ui-forum-kb — client（浏览器半）：论坛面板。
 // 注册到 conversation.view 的「论坛」tab（list 槽，session scope，一次渲染一个 tab）。
 //
 // v0.3（帖子 forum-kb-l3-comment-sink 阶段1，human 三条目标）：
@@ -37,7 +37,7 @@
 // 单次渲染（不再按空行切分，围栏代码块里的空行不再被拆断）。构建后必跑
 // 「无 require("node:*)」门禁。
 //
-// v0.6.0（帖子 434b349bae90，f0442aa0f3b3 P0 拆活，对标 Reddit/Discourse 三件套）：
+// v0.6.0（P0 拆活，对标 Reddit/Discourse 三件套）：
 // 1. 置顶区：列表顶部「📌 置顶」分组（全局在前、tag 内在后），行卡带 📌 徽标 + 琥珀左缘；
 //    详情页头卡显示置顶徽标 + 一键 置顶/取消（global；tag 级走 CLI/tools）。数据 =
 //    list() 的 pinned/pinnedScope（host 未重启时字段缺席 → 置顶区不出现，不白屏）。
@@ -51,7 +51,7 @@
 // host 未带 view / 调用失败时回退 read(id) markdown 纯文本——面板任何时刻不白屏；
 // normalizeView 容忍字段漂移。写面 b64 修复已并入。
 //
-// v0.7.0（帖子 c0b3317e45ac，ADR-0004 v2：@ 派活 × preset 对齐 × @ 实体引用）：
+// v0.7.0（ADR-0004 v2：@ 派活 × preset 对齐 × @ 实体引用）：
 // 1. preset 二级选择（BQ3）：composer 的「将派活」芯片升级为可点——每 target 可展开二级
 //    preset 菜单（数据 = dispatchInfo 的 presets 名册，标注 name/description/broken）；
 //    选择作 dispatch 请求参数（targets {name, preset}），正文保持 @author 纯净。
@@ -69,7 +69,7 @@
 //    建设）；选中以 ReferenceInsert 芯片入 draft，发送时 codec 展开指针文本（kb_view 自读
 //    指引，不装内容——主动读不被动灌）。触发服务缺席时静默降级（不注册）。
 //
-// v0.8.0（帖子 d7427e6e7072，f0442aa0f3b3 P1 拆活：常用区 + 本地已读标记，零 schema）：
+// v0.8.0（库内定案 P1 拆活：常用区 + 本地已读标记，零 schema）：
 // 1. 常用区（research-forum-parity §2.3 v1 落法）：列表「📌 置顶」区之下新增「⭐ 常用」分组
 //    ——成员 = 本地星标（localStorage forum-kb:stars，个人位）∪ dispatch 在案帖（@Remote
 //    dispatchSessions 全量投影推导；host 未重启端点缺席时自动降级为仅星标，不白屏）。
@@ -81,7 +81,7 @@
 //    「有新」蓝徽标——从没打开过的帖子不标（避免新装满屏噪声）。append-only 保证计数单调，
 //    比较安全。subscriptions 工具级职责不动，v2 才考虑落库 reads 表。
 //
-// v0.9.0（帖子 619789961961，D1：@ 派活权限选择）：composer 双选升级「组成+权限」——
+// v0.9.0（D1：@ 派活权限选择）：composer 双选升级「组成+权限」——
 // ① target 芯片二级菜单追加「权限档」区（数据 = dispatchInfo 的 permissions 名册，
 //    标注 sandbox/approval/description；缺省 = 部署默认档；permRoster 空 = 部署未挂
 //    permission 面板，整区不出现）；② 选择作 dispatch 参数（targets {name, preset,
@@ -89,14 +89,14 @@
 // ③ 发派前预览行追加权限显示（created = 将落地档；live/resumed = 「沿会话权限」）；
 //    回执行芯片显示已落权限档。
 //
-// v0.8.1（434b349bae90 a4 巡查 hotfix 的补完）：client bundle 构建期内联 remote schema 副本
-//（TYPERT_REMOTE = dsh-forum-kb/remote 的构建期快照）——host 半 PostView 补
+// v0.8.1（库内定案 a4 巡查 hotfix 的补完）：client bundle 构建期内联 remote schema 副本
+//（TYPERT_REMOTE = @deepseek-ai/dsh-forum-kb/remote 的构建期快照）——host 半 PostView 补
 // pinned 后若只重启进程，浏览器仍用旧 schema parse 响应，pinned 在进 normalizeView 前被
 // 客户端 stub 静默剥离（human 复测「仍看不到取消置顶」坐实）。本版源码零逻辑改动，仅随
 // 重建换 BUILD 戳 + 内联修复后的 remote schema。教训：host schema 修复必须连跑 client
 // 重建，BUILD 戳换新为证。
 //
-// v0.10.1（帖子 b0ad9a1965b8，human 2026-10-18 报告"搜索到具体 post 后很快刷新并覆盖结果"）：
+// v0.10.1（human 2026-10-18 报告"搜索到具体 post 后很快刷新并覆盖结果"）：
 // 搜索命中集改为「本地子串命中 ∪ FTS 命中」的单调并集，修复两阶段语义不一致导致的可见覆盖——
 // 输入瞬间本地过滤（空白拆词 AND，字段 id/title/summary/assigned）先正确命中，250ms 后 host FTS
 // （字面短语，仅索引 title/summary/reply 正文，无 id/assigned）返回并整体替换列表：多词搜索本地
@@ -106,20 +106,25 @@
 // 仍局限在插件内：host/Remote/tools-kb 合同与语义未改（搜索写库、并发截断等后端问题另帖跟踪）。
 //
 // 关键点：remote.forumKb 不在 dsh-api-remotes 的构建期挂载清单里，本面板自行 $mount
-// dsh-forum-kb/remote（tsdown 连同 zod 打进 bundle，运行期不 require
+// @deepseek-ai/dsh-forum-kb/remote（tsdown 连同 zod 打进 bundle，运行期不 require
 // forum-kb 模块）。$mount 走 callerCtx.effect，插件卸载时自动撤销挂载与面板注册。
-import { TYPERT_REMOTE } from "dsh-forum-kb/remote"
+// v0.10.2（时间信号盲区修复）：详情页 / 列表页展示服务端时间信号——
+// post 头卡「创建/更新 + 相对年龄」，answer 卡「写入 + 年龄」，评论行时间；列表行 meta 行加
+// 更新时间（本地短格式）。数据源 = host v0.10 的 PostView 时间字段（createdAt/updatedAt/
+// createdAge/updatedAge + answer/comment 的 createdAt/age）；host 未重启时字段缺席 → 优雅降级不显示，
+// 列表行的短格式时间可由旧 frontmatter 字段直接渲染（不依赖 host 升级）。
+import { TYPERT_REMOTE } from "@deepseek-ai/dsh-forum-kb/remote"
 import React from "react"
 import { marked } from "marked"
 import DOMPurify from "dompurify"
 import { createRefreshLoop } from "./refresh"
 import { searchHit } from "./search"
 
-export const name = "dsh-forum-ui"
+export const name = "@deepseek-ai/dsh-client-ui-forum-kb"
 
 // 构建版本戳：子导航右端可见，用于确认浏览器加载的是哪次 bundle。
 // 教训：tsdown 输出被过滤时可能假成功——bundle 未换新则描述符缺 view → 秒回退。
-const BUILD = "v0.10.1-search-union"
+const BUILD = "v0.10.3-router-comments"
 
 // ---- 设计 token（与 context-composition.html 同源，保持视觉主题统一）----
 const T = {
@@ -166,8 +171,11 @@ function normalizeView(v: any) {
     source: a.source ?? null,
     sourceRel: a.sourceRel ?? a.source_rel ?? null,
     current: typeof a.current === "boolean" ? a.current : current != null && a.id === current,
+    createdAt: a.createdAt ?? null,
+    age: a.age ?? null,
     comments: (Array.isArray(a.comments) ? a.comments : []).map((c: any) => ({
       id: String(c.id ?? ""), author: String(c.author ?? ""), body: String(c.body ?? ""),
+      createdAt: c.createdAt ?? null, age: c.age ?? null,
     })),
   }))
   return {
@@ -177,8 +185,28 @@ function normalizeView(v: any) {
     assigned: v.assigned ?? null, entry: !!v.entry,
     pinned: !!v.pinned, pinnedScope: v.pinnedScope ?? v.pinned_scope ?? null,
     summary: String(v.summary ?? ""), query: String(v.query ?? ""),
+    now: v.now ?? null, tz: v.tz ?? null,
+    createdAt: v.createdAt ?? null, createdAge: v.createdAge ?? null,
+    updatedAt: v.updatedAt ?? null, updatedAge: v.updatedAge ?? null,
     answers,
   }
+}
+
+// ---- 时间信号显示（契约 v1，2026-10-31）：优先用 host 算好的相对年龄，退化到客户端本地短格式 ----
+function fmtLocalShort(iso: string | null | undefined): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const p = (n: number) => String(n).padStart(2, "0")
+  return p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes())
+}
+function timeBadge(iso: string | null | undefined, age: string | null | undefined, label: string) {
+  const short = fmtLocalShort(iso)
+  if (!short) return null
+  return React.createElement("span", {
+    title: label + "：" + short + "（" + (age || "相对年龄未知") + "）",
+    style: { fontFamily: T.mono, fontSize: 10.5, color: T.text3, whiteSpace: "nowrap" },
+  }, label + " " + (age || short))
 }
 
 function paras(t: string): string[] {
@@ -313,6 +341,7 @@ function AnswerCard(a: any, actions?: { onComment: (id: string) => void; onQuote
       MonoChip(a.id, !!a.current, a.current ? "current · 当前真相" : "answer"),
       React.createElement("span", { style: { fontSize: 12, color: T.text2 } }, a.author),
       a.source ? MonoChip(`${REL_LABEL[a.sourceRel] ?? "关联自"} ${a.source}`, false, "source 软引用") : null,
+      timeBadge(a.createdAt, a.age, "写入"),
       a.current ? React.createElement("span", { style: { fontFamily: T.mono, fontSize: 10, color: T.brand } }, "current") : null,
       actions ? React.createElement("span", { style: { marginLeft: "auto", display: "inline-flex", gap: 6 } },
         React.createElement("button", { onClick: () => actions!.onComment(a.id), style: ghostBtn({ fontSize: 11, padding: "2px 8px" }), title: `在 ${a.id} 下写评论（草稿）` }, "评论"),
@@ -327,6 +356,7 @@ function AnswerCard(a: any, actions?: { onComment: (id: string) => void; onQuote
           React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 8 } },
             React.createElement("span", { style: { fontSize: 12, fontWeight: 600, color: T.text1 } }, c.author),
             React.createElement("span", { style: { fontFamily: T.mono, fontSize: 10, color: T.text3 } }, c.id),
+            timeBadge(c.createdAt, c.age, ""),
           ),
           RichText(c.body, { fontSize: 12.5, lineHeight: 1.55, color: T.text2, marginTop: 2 }, c.id),
         ))),
@@ -358,6 +388,8 @@ function PostHeader(post: any, pinAction?: { onPin: () => void } | null, inCase?
       post.author ? React.createElement("span", { style: { fontSize: 12, color: T.text3 } }, "发起 " + post.author) : null,
       post.assigned ? React.createElement("span", { style: { fontSize: 12, color: T.text3 } }, "负责 " + post.assigned) : null,
       post.current ? MonoChip("current " + post.current, false, "当前真相指针") : null,
+      post.createdAt ? timeBadge(post.createdAt, post.createdAge, "创建") : null,
+      post.updatedAt ? timeBadge(post.updatedAt, post.updatedAge, "更新") : null,
       ...(post.tags || []).map((tg: string) => MonoChip("#" + tg)),
       // 在案区（v0.7.0 ADR-0004）：该帖 (post, author) → 会话映射的只读投影（dispatchInfo
       // {post} 形状），事后可查证「续聊还是冷恢复」。host 未升级时端点缺席 → 区不出现。
@@ -1008,14 +1040,15 @@ function ForumView(props: { forumKb: any }) {
     if (!text.trim()) { setErr("评论内容为空"); return }
     const bodyText = text
     const targets = parseMentions(bodyText)
+    const humanDispatch = ["human", "user"].includes(role.trim().toLowerCase())
     const r = await call("comment", { post: sel, as: role, on, body: bodyText })
     if (r && r.ok !== false) {
       draftAnchor.current = null
       setText(""); setTarget(null); setPresetSel({}); setPermSel({}); setPresetMenuFor(null)
-      // @ 即派活（ADR-0003）：仅 GUI 发起（动作级门限）；view 投影在案才派（回退模式无投影）。
+      // human/user 的 GUI 评论保留显式派活；agent 评论由 Router 统一处理自唤、名单和预算。
       // v0.7.0：targets 携带每目标显式 preset（composer 二级选择；仅对新建生效，host 侧裁定）。
       // v0.9.0：targets 再携带每目标显式 permission（权限档；同仅对新建生效）。
-      if (targets.length && detail && detail.kind === "view" && typeof forumKb.dispatch === "function") {
+      if (humanDispatch && targets.length && detail && detail.kind === "view" && typeof forumKb.dispatch === "function") {
         setDispatching(true); setDispatchOut(null)
         try {
           const dr = await Promise.resolve(forumKb.dispatch({ post: sel, on, targets: targets.map((t: string) => ({ name: t, preset: presetSel[t] || undefined, permission: permSel[t] || undefined })), author: role, body: bodyText }))
@@ -1031,7 +1064,7 @@ function ForumView(props: { forumKb: any }) {
             if (v2 && Array.isArray(v2.inCase)) setInCase(v2.inCase)
           }).catch(() => {})
         }
-      } else if (targets.length && typeof forumKb.dispatch !== "function") {
+      } else if (humanDispatch && targets.length && typeof forumKb.dispatch !== "function") {
         setDispatchOut([{ target: targets[0], ok: false, error: "bundle 描述符无 dispatch（host 未升级或浏览器是旧构建）" }])
       }
     }
@@ -1090,7 +1123,7 @@ function ForumView(props: { forumKb: any }) {
       }, (freq && freq.starred) ? "⭐" : "☆"),
     ),
     React.createElement("div", { style: { fontFamily: T.mono, fontSize: 11, color: T.text3, marginTop: 4 } },
-      [p.assigned ? "负责 " + p.assigned : null, p.current ? "current " + p.current : null, p.answers != null ? `${p.answers}a·${p.comments}c` : null, p.pinned ? "📌" + (p.pinnedScope || "global") : null, p.id].filter(Boolean).join(" · ")),
+      [p.assigned ? "负责 " + p.assigned : null, p.current ? "current " + p.current : null, p.answers != null ? `${p.answers}a·${p.comments}c` : null, p.pinned ? "📌" + (p.pinnedScope || "global") : null, p.updatedAt ? "更新 " + (fmtLocalShort(p.updatedAt) || "") : null, p.id].filter(Boolean).join(" · ")),
     p.summary ? React.createElement("div", { style: { fontSize: 12, color: T.text2, marginTop: 3, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" } }, p.summary) : null,
   )
 

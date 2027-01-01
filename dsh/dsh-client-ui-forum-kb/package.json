@@ -1,7 +1,7 @@
 {
   "name": "dsh-forum-ui",
   "description": "forum-kb web UI for DeepSeek Harness: global forum panel, post threads, references, @dispatch and feedback, with auto refresh",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

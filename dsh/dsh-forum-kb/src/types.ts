@@ -1,10 +1,10 @@
-// dsh-forum-kb — 公共边界类型。
+// @deepseek-ai/dsh-forum-kb — 公共边界类型。
 // typert 分析器要求：Remote 边界类型必须从【非根】公共子路径导出，否则
 // `Remote boundary type ... must be exported from a public non-root type subpath`。
 // 故独立成 ./types（package.json exports["./types"] → lib/types.js ← src/types.ts）。
 
 /** 帖子列表项（阅读边界的 summary 层：list() 返回）。tags 自 v0.5.0（client 顶栏筛选用）；
- *  pinned/pinnedScope/createdAt/updatedAt/answers/comments 自 v0.6.0（f0442aa0f3b3 P0：
+ *  pinned/pinnedScope/createdAt/updatedAt/answers/comments 自 v0.6.0（库内定案 P0：
  *  客户端置顶区 / new·active·top 排序 / 计数徽标消费；数据源 = render.js 写进 md frontmatter）。 */
 export interface PostSummary {
   id: string
@@ -48,11 +48,14 @@ export interface PostRef {
   anchor?: string
 }
 
-/** answer 下评论（二级草稿面，view 投影内嵌于所属 answer）。 */
+/** answer 下评论（二级草稿面，view 投影内嵌于所属 answer）。
+ *  时间信号（契约 v1，2026-10-31）：createdAt = 本地 ISO-8601 带偏移；age = 服务端算好的相对年龄。 */
 export interface CommentView {
   id: string
   author: string
   body: string
+  createdAt?: string | null
+  age?: string | null
 }
 
 /** 单条 answer 视图（view 投影：一级信号面 + source 软引用链 + 是否 current + 评论线程）。 */
@@ -64,11 +67,14 @@ export interface AnswerView {
   sourceRel: string | null
   current: boolean
   comments: CommentView[]
+  /** 时间信号（契约 v1）：写入时刻（本地 ISO+偏移）与相对年龄。 */
+  createdAt?: string | null
+  age?: string | null
 }
 
 /** 整帖结构化投影（view() 返回）：post 元数据 + query + answers。
  *  形状对齐 ADR-0002 §3 阅读边界的渲染面；由 tools/kb.js view 直出 JSON。
- *  pinned/pinnedScope 自 v0.8.0 hotfix（434b349bae90 a4 巡查立案）：P0 只给 PostSummary
+ *  pinned/pinnedScope 自 v0.8.0 hotfix（库内定案 a4 巡查立案）：P0 只给 PostSummary
  *  补了置顶字段、漏了 PostView——typert 网关按 schema 剥离未知键，详情页 view 投影恒无
  *  pinned，客户端头卡恒判「未置顶」→ 取消置顶按钮永远发 set:"on"，GUI 无法取消。
  *  optional 双向兼容旧 CLI 输出（同 PostSummary 写法）。 */
@@ -87,6 +93,15 @@ export interface PostView {
   dependsOn?: PostRef[]
   query: string | null
   answers: AnswerView[]
+  /** 时间信号（契约 v1，2026-10-31 时间信号盲区修复）：now/tz = 本次读取时刻锚点与时区；
+   *  age 均以它为基准由服务端算好（agent 不做日期算术）。post 级 createdAt/updatedAt 为本地 ISO-8601
+   *  带偏移；updatedAt 语义 = 最后一次写入（含 comment）。 */
+  now?: string | null
+  tz?: string | null
+  createdAt?: string | null
+  createdAge?: string | null
+  updatedAt?: string | null
+  updatedAge?: string | null
 }
 
 /** 派活目标（v0.7.0，ADR-0004）：name = @ 的 author；preset = 发派时显式选择的组成
@@ -103,7 +118,7 @@ export interface DispatchTarget {
 }
 
 /** 派活请求（@ 调度，ADR-0003）：human 发出含 @ 的评论后由 client 显式调用。
- *  targets = 评论正文里解析出的 @author 列表（门限在 client：动作级，仅 GUI 发起）。
+ *  targets = 评论正文里解析出的 @author 列表（client/host 均限制 human/user；agent 评论走 Router）。
  *  v0.7.0 起元素可为 DispatchTarget（带显式 preset 选择）。 */
 export interface DispatchRequest {
   post: string
@@ -229,4 +244,90 @@ export interface OpenRefResult {
   ok: boolean
   path?: string
   error?: string
+}
+
+// ---- v0.12.0（ADR-0007，帖子 forum-router-agent-wake）：Router（评论互唤醒 / 订阅信号 / 定时 loop / janitor）----
+
+/** Router 唤醒面配置摘要（cordis 行 config.wake 的投影；名单/预算透明可查）。 */
+export interface WakeConfigFace {
+  enabled: boolean
+  /** 可被自动唤醒的 author 名单（小写归一）；空 = 谁都不能被自动唤醒。 */
+  allow: string[]
+  /** 不触发自动唤醒的作者（human/user 走 GUI 显式派活；Router/janitor 自身不得再触发）。 */
+  skipAuthors: string[]
+  /** Router 写升级评论时的署名。 */
+  as: string
+  pollSeconds: number
+  perTargetHourly: number
+  perPostHourly: number
+  maxAttempts: number
+}
+
+/** janitor 配置摘要（cordis 行 config.janitor）。 */
+export interface JanitorConfigFace {
+  enabled: boolean
+  autoApply: boolean
+  intervalMinutes: number
+  staleDays: number
+  expireDays: number
+  hubRefs: number
+  exemptTags: string[]
+  as: string
+}
+
+/** loop 行（routerStatus 投影）：带 loop:<cadence> 标签的帖子 + 运行时状态。 */
+export interface RouterLoopFace {
+  post: string
+  title: string
+  cadence: string | null
+  seconds: number | null
+  at?: string | null
+  weekday?: number | null
+  as: string | null
+  state: string
+  runs: number
+  lastRun: string | null
+  lastAction?: string | null
+  lastError?: string | null
+  nextRun: string | null
+}
+
+/** 台账行（谁在何时被谁唤醒 / 为何没唤醒），倒序（最新在前）。 */
+export interface RouterLedgerRow {
+  t: string
+  kind: string
+  post: string
+  target?: string
+  author?: string
+  outcome: string
+  detail?: string
+}
+
+/** routerStatus() 返回：配置摘要 + 水位 + loop 下轮 + 台账（只读，无副作用）。 */
+export interface RouterStatus {
+  wake: WakeConfigFace
+  janitor: JanitorConfigFace
+  cursor: number
+  initialized: boolean
+  lastTick: string | null
+  lastError: string | null
+  loops: RouterLoopFace[]
+  /** 本小时预算用量：键 = post 或 post/target。 */
+  budget: Record<string, number>
+  ledger: RouterLedgerRow[]
+}
+
+/** janitorRun() / kb janitor --json 的结果面（tools/kb.js cmdJanitor 直出）。 */
+export interface JanitorRunResult {
+  mode: string
+  as: string
+  staleDays: number
+  expireDays: number
+  hubRefs: number
+  now: string
+  staleCandidates: Array<{ id: string; title: string; idleDays: number; assigned: string | null }>
+  expireCandidates: Array<{ id: string; title: string; idleDays: number; assigned: string | null }>
+  exempt: Array<{ id: string; state: string; idleDays: number; why: string }>
+  applied: { stale: number; expired: number }
+  actions: Array<{ id: string; action: string; commentId: string | null }>
 }

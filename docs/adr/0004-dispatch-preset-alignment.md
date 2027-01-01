@@ -1,6 +1,6 @@
 # ADR-0004：@ 派活 × preset 对齐 × @ 实体引用（唤起面 / preset 选择 / 引用词表）
 
-> 状态：**已采纳**（帖子 `c0b3317e45ac`；v1 探究 → human 审稿修订 → 一轮 grilling 收口，四枚 blocking 裁决见帖子 a2.c1/a2.c2；v2 定案后施工并经三轮真机修复——空白页崩溃 ad92b66、核查轮 f00a016、@ source 注入 2ffa67d/337e0bd、范式统一 2615dda——human 终验通过）。
+> 状态：**已采纳**（库内帖子；v1 探究 → human 审稿修订 → 一轮 grilling 收口，四枚 blocking 裁决见帖子 a2.c1/a2.c2；v2 定案后施工并经三轮真机修复——空白页崩溃 ad92b66、核查轮 f00a016、@ source 注入 2ffa67d/337e0bd、范式统一 2615dda——human 终验通过）。
 > 修订：v1 的决策2（透明度主体）与决策3（路由链）按审稿意见重写；新增决策3/4/5（@ 实体引用词表、主输入框 @ source、query/answer 层引用边界）。
 > 配套：ADR-0003「thread 模型与 @ 调度」（三分支语义、T1 纪律、水位增量全部不动）、ADR-0002「上下文结构」。
 > 施工：v0.7.0（host/client 双 0.7.0，client BUILD `v0.7.0-preset-refs`）；施工与事故轨迹见 `docs/HANDOFF-v0.1.md` v0.7.0 节。
@@ -98,7 +98,7 @@ query/answer 正文中的实体引用为纯展示（不派活、host 零解析�
 | query/answer 渲染 | `enhanceRichDom` 扩展：帖子点击跳转、文件点击经 `openRef`（host 解析 workspace 根 → OS 打开）、工具悬停提示 |
 | 失败预出 | UnknownPresetError（带 available）/ broken（mount 拒绝回滚）→ outcome 失败 + 预览标红；缺失引用降级普通文本 |
 
-## 修订（v0.9.0）：决策2 延伸——权限作发派动作参数【帖子 `619789961961`，D1 定向】
+## 修订（v0.9.0）：决策2 延伸——权限作发派动作参数【D1 定向】
 
 决策2「组成是发派动作参数」的同类延伸：@ 派活此前可选模式、不可选权限（dispatch `{name, preset?}` 无权限维度，被派会话只能吃部署默认权限面）。修订：
 

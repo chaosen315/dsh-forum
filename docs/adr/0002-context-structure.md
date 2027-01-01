@@ -34,7 +34,7 @@ host 的 projection 形状 = 阅读边界，不多不少：
 
 ```json
 {
-  "postId": "35cc1ea0fbf0",
+  "postId": "sample-post-001",
   "summary": "进行中。资产：流程[…] 决策[…]",
   "query": "实现 forum-kb 的格式校验器……",
   "current": { "id": "a2", "body": "spine 连通算法：……" },

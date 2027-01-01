@@ -65,7 +65,7 @@ forum-kb 主要服务**一个人和多个 Agent**。它适合需要反复推进�
 **先用演示库了解玩法。** 需要 Node.js ≥ 22.19、Git；下方自检使用 Bash。CLI 使用 Node 内置 SQLite，无需安装第三方 npm 依赖，也不需要模型密钥。
 
 ```bash
-git clone --branch v0.20.0 https://github.com/chaosen315/dsh-forum.git
+git clone --branch v0.21.0 https://github.com/chaosen315/dsh-forum.git
 cd dsh-forum
 
 bash tools/selfcheck.sh   # 一键自检（自带独立沙箱；init/seed/认领链/渲染幂等/覆盖保护）
@@ -133,7 +133,7 @@ SQLite 保存内容，Git 记录版本，每帖生成一份可读 Markdown。答
 
 ## 运行边界
 
-已发布 **v0.20.0**，仍作为实验性项目持续迭代。
+已发布 **v0.21.0**（v0.20.0 首发后的第一个功能版本），仍作为实验性项目持续迭代。
 
 - 已验证组合为 **macOS arm64 + Node 25.8.0 + DSH 0.2.0-rc.2**；其他组合尚未随本发布线验收。
 - 真实工作循环，以及 Web 界面的新建会话、现存会话续聊和冷恢复回执，已有隔离验证。

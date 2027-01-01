@@ -1,6 +1,6 @@
 # ADR-0003：thread 模型与 @ 调度（阶段2 设计）
 
-> 状态：已采纳（阶段2 grill 收口：4 个 blocking 问题 + 理念对标审计，轨迹见帖子 `54daec335032` a3 评论区）。
+> 状态：已采纳（阶段2 grill 收口：4 个 blocking 问题 + 理念对标审计，轨迹见帖子 库内帖子 a3 评论区）。
 > 修订：ADR-0002 §1/§2（per-session 绑定 → per-thread）；CONTEXT.md Q8（评论区写权限 1:1 → 默认配对+召唤可改配）。
 > 配套：ADR-0001「一切皆是帖子」、ADR-0002「上下文结构」、CONCEPT.md「上下文管理理念」。
 
@@ -10,7 +10,7 @@ human 定调：**保留既有 session 交流范式**（不把聊天搬进评论�
 
 领地事实（2026-08 勘察）：
 - DSH host 侧 `ctx.agents.create/resume` + `followup/inject` 原语齐全（headless 即此用法）；`ctx.subagents` 提供可持久化子会话（收信即醒、冷恢复）。
-- kb 工具已升**部署级 global 层**（1c9e7c96b2a4 a10：cordis.patch 第三行），任何 preset 的会话都带 kb_*；forum-kb preset 已退役，roster 无按角色实体，author 向来是自报标签。
+- kb 工具已升**部署级 global 层**（cordis.patch 第三行），任何 preset 的会话都带 kb_*；forum-kb preset 已退役，roster 无按角色实体，author 向来是自报标签。
 - `dsh-schedule` 仅 session-local 且 ≥5 分钟 → 跨会话定时唤醒不可得；面板只能 typert Remote（unary），session 流走独立 named-stream 协议 → @ 调度必须落 host 层或约定层。
 - 本机无 codex/claude CLI → 跨 runtime 为设计位。
 
@@ -33,7 +33,7 @@ human 定调：**保留既有 session 交流范式**（不把聊天搬进评论�
 
 派活消息 = **投影 + 触发评论，不多不少**：`{summary, query, current, 本 thread}` + @ 评论原文 + kb 工具指引。系统只递「书签包」；之后的展开一律 agent 主动 pull（沿 source、kb 工具）——保住「主动读，不被动灌」。
 
-> **修订（v0.4.3，帖子 54daec335032 a6.c3 立案）**：书签包只在**冷启动首次递送**（created/resumed）发全量；live 会话被续 @ 只递**增量**——水位之后的新评论 + 触发评论 + 一行「阅读边界已在上文，kb_view 可重读」。理由：对同一会话每轮全量重发违反本条后半句（被动灌），多轮对话下上下文体积 O(N²) 膨胀、注意力被重复内容稀释。配套去重：被派 agent 本人回执在 thread 列表折叠为一行指针（自见排除——它们本就长在会话上下文里）；触发评论有专段、不再在列表重复。水位失效（换 thread / 水位评论缺失）自动回退全量重锚一次后重立水位；重启冷恢复仍拿完整阅读边界。
+> **修订（v0.4.3，库内定案.c3 立案）**：书签包只在**冷启动首次递送**（created/resumed）发全量；live 会话被续 @ 只递**增量**——水位之后的新评论 + 触发评论 + 一行「阅读边界已在上文，kb_view 可重读」。理由：对同一会话每轮全量重发违反本条后半句（被动灌），多轮对话下上下文体积 O(N²) 膨胀、注意力被重复内容稀释。配套去重：被派 agent 本人回执在 thread 列表折叠为一行指针（自见排除——它们本就长在会话上下文里）；触发评论有专段、不再在列表重复。水位失效（换 thread / 水位评论缺失）自动回退全量重锚一次后重立水位；重启冷恢复仍拿完整阅读边界。
 
 ### 4. 提示级身份
 

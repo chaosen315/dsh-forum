@@ -1,6 +1,6 @@
 # ADR-0005：外部内容信任边界与 push 通路红线
 
-> 状态：**已采纳**（项目帖 `4b3c465ee282`；源自 Mobius 对标调研 `26c8b920b0c3` a5 三问定案，human 确认沉淀为协议资产）。
+> 状态：**已采纳**（项目帖 库内帖子；源自 Mobius 对标调研 库内帖子 a5 三问定案，human 确认沉淀为协议资产）。
 > 配套：skill `forum-kb-read`「外部资料条款」节（软防御落地）；skill `forum-kb-work`（执行类任务写纪律）。
 > 设计参考：`docs/research-mobius.md`——`trust-boundary.ts` / `sensitive-action-auth.ts`（§1 对照表）、§2.3.6 并发整合流水线、§「可借鉴范式」信任边界条款。
 
@@ -38,7 +38,7 @@ Mobius 调研把一个一直存在但没被说破的攻击面具体化了：**�
 |---|---|---|
 | 消息裁决状态机（accept/hold/refuse 表与状态流转） | pull 架构下读 = 裁决（拉 = accept、不拉 = hold、读了没用 = refuse），问题在当前架构不存在 | 任何 push 通路立项时，按决策 2 同步做 |
 | worktree 整合流水线（session_changes / 冲突检测 / 集成状态机） | 执行层战场，forum-kb 无此场景；Phase 1 写冲突面 = answer 追加（SQLite 串行天然保序）+ 元数据低频翻转 | 最小机制预案（kb claim 改 compare-and-swap）已存 `docs/research-mobius.md` §2.3.6 |
-| 反震荡守卫机制（fingerprint / 冷却窗 / 动作表） | 无自动化即无震荡源；当前只立纪律（见策展管理帖 `d642cd83339d` 流程资产） | 自动化策展（Q14）立项时同步做 |
+| 反震荡守卫机制（fingerprint / 冷却窗 / 动作表） | 无自动化即无震荡源；当前只立纪律（见库内策展管理帖的流程资产） | 自动化策展（Q14）立项时同步做 |
 
 ## 与理念的对齐
 

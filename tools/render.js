@@ -17,7 +17,7 @@ function renderPost(db, post) {
     .prepare('SELECT rowid AS seq, * FROM replies WHERE post_id = ? ORDER BY seq')
     .all(post.id);
   // 计数进 frontmatter：host list() 的读面就是 posts/*.md，客户端 top 排序与
-  // 列表徽标直接消费（f0442aa0f3b3 P0 排序）。所有写路径都经 kb.js rerender，计数不漂移；
+  // 列表徽标直接消费（置顶排序 P0）。所有写路径都经 kb.js rerender，计数不漂移；
   // 直改 DB 不重渲染会被 validate.js 的 md 一致性比对抓出。
   const answersCount = replies.filter((r) => r.kind === 'answer').length;
   const commentsCount = replies.filter((r) => r.kind === 'comment').length;
@@ -49,12 +49,12 @@ function renderPost(db, post) {
   if (post.assigned) meta.push(`负责：${post.assigned}`);
   if (post.current) meta.push(`当前：${post.current}`);
   if (post.pinned) meta.push(`置顶：${post.pinned_scope ? '#' + post.pinned_scope : '全局'}`);
-  lines.push(`> ${meta.join(' · ')}`);
+  lines.push(`> ${meta.join(' · ')} · 创建：${post.created_at ?? ''} · 更新：${post.updated_at ?? ''}`);
   lines.push('');
 
   const query = replies.find((r) => r.kind === 'query');
   if (query) {
-    lines.push('## Query');
+    lines.push('## Query · ' + (query.created_at ?? ''));
     lines.push('');
     lines.push(query.body.trim());
     lines.push('');
@@ -62,7 +62,7 @@ function renderPost(db, post) {
 
   for (const a of replies.filter((r) => r.kind === 'answer')) {
     const isCurrent = post.current === a.id;
-    lines.push(`## Answer ${a.id}${isCurrent ? '（current）' : ''}`);
+    lines.push(`## Answer ${a.id}${isCurrent ? '（current）' : ''} · ${a.created_at ?? ''}`);
     lines.push('');
     if (a.source) {
       const rel = REL_LABEL[a.source_rel] ?? '关联自';
@@ -77,7 +77,7 @@ function renderPost(db, post) {
       lines.push('### 评论区');
       lines.push('');
       for (const c of comments) {
-        lines.push(`**${c.author}**：${c.body.trim()}`);
+        lines.push(`**${c.author}** · ${c.created_at ?? ''}：${c.body.trim()}`);
         lines.push('');
       }
     }
